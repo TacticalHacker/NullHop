@@ -7,6 +7,27 @@ Built with [Godot 4.8](https://godotengine.org/) and GDScript, published under *
 > a placeholder course and the rule tests exist, but they have not yet been run in Godot. See
 > [Testing](#testing) and the [roadmap](#roadmap).
 
+## Screenshots
+
+<table>
+  <tr>
+    <td><img src="docs/screenshots/run.png" alt="The hacker runs across a floating island past a signpost and a tree" width="100%"></td>
+    <td><img src="docs/screenshots/jump.png" alt="Jumping over a row of spikes" width="100%"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Run across floating islands</sub></td>
+    <td align="center"><sub>Jump (and double jump) over spikes and gaps</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/duck.png" alt="Ducking under a low stone bar" width="100%"></td>
+    <td><img src="docs/screenshots/goal.png" alt="Reaching the goal portal with confetti" width="100%"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Duck under low bars</sub></td>
+    <td align="center"><sub>Reach the portal to finish the course</sub></td>
+  </tr>
+</table>
+
 ## Game
 
 Version 1 is deliberately small:
@@ -140,9 +161,12 @@ Specs are written to `specs/`.
 
 ## Credits
 
-- Art: original pixel art by Tactical Hacker, drawn in code and regenerable (Python standard library
-  only): `python3 tools/make_player_sprite.py` for the hooded hacker and
-  `python3 tools/make_world_art.py` for the floating islands, spikes, barrier, goal flag, sky and clouds.
+- World art: "Sky Ruins 2D Platformer Tileset" by [CraftPix.net](https://craftpix.net/freebies/free-sky-ruins-2d-platformer-tileset/)
+  (floating islands, sky, clouds, portal, trees, bricks). Free for commercial games under CraftPix's
+  [freebie licence](https://craftpix.net/file-licenses/), which forbids redistributing the source files.
+  See `assets/third_party/craftpix/sky_ruins/NOTICE.md` before making this repository public.
+- Original art by Tactical Hacker, drawn in code and regenerable (Python standard library only): the
+  hooded hacker (`tools/make_player_sprite.py`) and the spikes (`tools/make_world_art.py`).
 - Art: [Kenney](https://kenney.nl/) Pixel Platformer, CC0. Check the licence on each sound pack
   before using it.
 
