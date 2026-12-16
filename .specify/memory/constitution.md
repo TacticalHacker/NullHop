@@ -46,8 +46,10 @@ slots. Scope additions require amending this constitution first.
 - **Renderer:** GL Compatibility, for the widest Android device reach.
 - **Platform:** Android, landscape. Desktop is a development target (keyboard) only.
 - **Input:** one set of input actions drives both keyboard and on-screen touch buttons.
-- **Assets:** CC0 or otherwise permissively licensed only (Kenney Pixel Platformer). Record the
-  source and licence of every asset added.
+- **Assets:** original art, CC0, or art whose licence allows use in a commercial game (for example
+  CraftPix freebies, which forbid redistributing the source files). Record the source and licence of
+  every third-party asset in a `NOTICE.md` beside it, and check that the licence permits the
+  repository's visibility before pushing it publicly.
 - **Original work:** the character and world are original, not copied from an existing game.
 - **Versioning:** semantic version tags for releases; the Android version code comes from the
   CI run number so every upload is accepted.
@@ -68,7 +70,8 @@ this file, bumping the version below, and noting the reason in the PR that makes
 Every PR review checks compliance with these principles, and added complexity must be justified.
 Runtime guidance for the coding agent is in `CLAUDE.md`.
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-16 | **Last Amended**: 2026-12-16
+**Version**: 1.2.0 | **Ratified**: 2026-12-16 | **Last Amended**: 2026-12-16
+<!-- 1.2.0: assets may use commercial-friendly licences such as CraftPix freebies, with a NOTICE.md. -->
 <!-- 1.1.0: v1 scope extended with ducking and overhead hazards (feature 001). -->
 <!-- 1.0.0: initial ratification. -->
 <!-- Sync impact: README Game/Controls/Roadmap updated to match. -->

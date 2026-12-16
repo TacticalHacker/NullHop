@@ -16,19 +16,32 @@ const RESTART_DELAY: float = 0.6
 const COMPLETE_DELAY: float = 2.0
 ## How far below the floor the character may fall before the attempt ends.
 const FALL_LIMIT_PX: float = 240.0
-const FLOOR_THICKNESS_PX: float = 54.0
+const FLOOR_THICKNESS_PX: float = 36.0
 const START_OFFSET_TILES: int = 2
 ## Engine metadata key that keeps the attempt count across scene reloads.
 const ATTEMPTS_META: StringName = &"nullhop_attempts"
 
 const _BACKGROUND_COLOR: Color = Color(0.26, 0.63, 1.0, 1.0)
 
-# World art (see tools/make_world_art.py). Floors are floating islands: grass, dirt, rocky underside.
-const _GRASS_TOP: Texture2D = preload("res://assets/sprites/world/grass_top.png")
-const _DIRT: Texture2D = preload("res://assets/sprites/world/dirt.png")
-const _ROCK_BOTTOM: Texture2D = preload("res://assets/sprites/world/rock_bottom.png")
+# World art. Floors are floating islands made of the Sky Ruins tiles by CraftPix
+# (assets/third_party/craftpix/sky_ruins/NOTICE.md); the spikes are original (tools/make_world_art.py).
+const _ART: String = "res://assets/third_party/craftpix/sky_ruins/"
+const _ISLAND_MID: Texture2D = preload(_ART + "island_mid.png")
+const _ISLAND_CAP: Texture2D = preload(_ART + "island_cap.png")
+const _BRICK: Texture2D = preload(_ART + "brick.png")
+const _TREE: Texture2D = preload(_ART + "tree.png")
+const _SIGNPOST: Texture2D = preload(_ART + "signpost.png")
+const _GRASS: Texture2D = preload(_ART + "grass.png")
+const _RUINS: Texture2D = preload(_ART + "ruins.png")
+const _COLUMN: Texture2D = preload(_ART + "column.png")
+const _ROCK: Texture2D = preload(_ART + "rock.png")
 const _SPIKES: Texture2D = preload("res://assets/sprites/world/spikes.png")
-const _BARRIER: Texture2D = preload("res://assets/sprites/world/barrier.png")
+## The overhead bars are stone bricks tinted red so they read as dangerous.
+const _BAR_TINT: Color = Color(1.0, 0.62, 0.6, 1.0)
+## Island art is drawn at this many px per tile: it is one tile thick (FLOOR_THICKNESS_PX).
+const _ISLAND_TILE_PX: float = 36.0
+## The art's walkable surface sits a little below its top edge; lift it so feet meet the grass.
+const _ISLAND_LIFT_PX: float = 2.0
 ## Spikes only hurt where they look sharp: shrink the touchable area (px per side, top).
 const _SPIKE_HITBOX_INSET: Vector2 = Vector2(2.0, 1.5)
 
@@ -51,6 +64,7 @@ func _ready() -> void:
 	RenderingServer.set_default_clear_color(_BACKGROUND_COLOR)
 	add_child(Backdrop.new())
 	_build_floors()
+	_build_decor()
 	_build_obstacles()
 	_build_walls()
 	_spawn_player()
@@ -112,18 +126,74 @@ func _add_floor(from_x: int, to_x: int) -> void:
 	shape.size = Vector2(width, FLOOR_THICKNESS_PX)
 	collision.shape = shape
 	body.add_child(collision)
-	# Three tile rows stacked: grass top, dirt, rocky underside.
-	var rows: Array[Texture2D] = [_GRASS_TOP, _DIRT, _ROCK_BOTTOM]
-	for i in rows.size():
-		var row := TextureRect.new()
-		row.texture = rows[i]
-		row.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		row.stretch_mode = TextureRect.STRETCH_TILE
-		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		row.size = Vector2(width, float(rows[i].get_height()))
-		row.position = Vector2(-width * 0.5, -FLOOR_THICKNESS_PX * 0.5 + float(i * rows[0].get_height()))
-		body.add_child(row)
+
+	# The art is big, so it is drawn inside a scaled holder: tiled middle, then a cap at each end.
+	var scale_factor: float = _ISLAND_TILE_PX / float(_ISLAND_MID.get_height())
+	var holder := Node2D.new()
+	holder.scale = Vector2(scale_factor, scale_factor)
+	holder.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	holder.position = Vector2(-width * 0.5, -FLOOR_THICKNESS_PX * 0.5 - _ISLAND_LIFT_PX)
+	var cap_width: float = float(_ISLAND_CAP.get_width())
+	var mid := TextureRect.new()
+	mid.texture = _ISLAND_MID
+	mid.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	mid.stretch_mode = TextureRect.STRETCH_TILE
+	mid.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# A whole number of middle tiles, stretched a touch so the last one is not cut off mid-picture.
+	var mid_width: float = maxf(width / scale_factor - cap_width * 2.0, 0.0)
+	var mid_tile: float = float(_ISLAND_MID.get_width())
+	var mid_copies: int = maxi(1, roundi(mid_width / mid_tile))
+	mid.position = Vector2(cap_width, 0.0)
+	mid.size = Vector2(float(mid_copies) * mid_tile, float(_ISLAND_MID.get_height()))
+	mid.scale = Vector2(mid_width / (float(mid_copies) * mid_tile), 1.0)
+	holder.add_child(mid)
+	var left_cap := Sprite2D.new()
+	left_cap.texture = _ISLAND_CAP
+	left_cap.centered = false
+	left_cap.flip_h = true
+	holder.add_child(left_cap)
+	var right_cap := Sprite2D.new()
+	right_cap.texture = _ISLAND_CAP
+	right_cap.centered = false
+	right_cap.position = Vector2(width / scale_factor - cap_width, 0.0)
+	holder.add_child(right_cap)
+	body.add_child(holder)
 	add_child(body)
+
+
+## Scenery: trees, signs, ruins and grass tufts. Purely visual, drawn behind the player.
+func _build_decor() -> void:
+	var tile: int = settings.tile_size
+	var x_tile: int = 0
+	for i in _layout.size():
+		if _layout.kind_at(i) == CourseLayout.Kind.FLOOR:
+			# A tuft of grass on roughly every third tile, spread by a fixed pattern.
+			for t in _layout.tiles_at(i):
+				if ((x_tile + t) * 7) % 3 == 0:
+					_add_decor(_GRASS, float((x_tile + t) * tile) + tile * 0.5, 13.0)
+		x_tile += _layout.tiles_at(i)
+	# Start area: a signpost pointing the way and a tree.
+	_add_decor(_SIGNPOST, float(4 * tile), 30.0)
+	_add_decor(_TREE, float(8 * tile), 70.0)
+	_add_decor(_ROCK, float(9 * tile) + 6.0, 12.0)
+	# End area: old columns around the goal portal.
+	var end_start: int = _layout.total_tiles() - _layout.tiles_at(_layout.size() - 1)
+	_add_decor(_RUINS, float((end_start + 4) * tile), 48.0)
+	_add_decor(_COLUMN, float((end_start + 5) * tile) + 8.0, 40.0)
+	_add_decor(_TREE, float((end_start + 6) * tile) + 8.0, 58.0)
+
+
+## A bottom-centred, non-colliding picture standing on the floor line at world x.
+func _add_decor(texture: Texture2D, x: float, height: float) -> void:
+	var sprite := Sprite2D.new()
+	sprite.texture = texture
+	sprite.centered = false
+	var factor: float = height / float(texture.get_height())
+	sprite.scale = Vector2(factor, factor)
+	sprite.position = Vector2(x - float(texture.get_width()) * factor * 0.5, -height + 1.0)
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	sprite.z_index = -1
+	add_child(sprite)
 
 
 func _build_obstacles() -> void:
@@ -135,11 +205,11 @@ func _build_obstacles() -> void:
 		match _layout.kind_at(i):
 			CourseLayout.Kind.SPIKES:
 				var height: float = CourseLayout.SPIKE_HEIGHT_PX
-				_add_hazard(Vector2(centre_x, -height * 0.5), Vector2(width, height), _SPIKES, _SPIKE_HITBOX_INSET)
+				_add_hazard(Vector2(centre_x, -height * 0.5), Vector2(width, height), _SPIKES, 1.0, Color.WHITE, _SPIKE_HITBOX_INSET)
 			CourseLayout.Kind.OVERHEAD:
 				var thickness: float = CourseLayout.OVERHEAD_THICKNESS_PX
 				var centre_y: float = -(CourseLayout.OVERHEAD_CLEARANCE_PX + thickness * 0.5)
-				_add_hazard(Vector2(centre_x, centre_y), Vector2(width, thickness), _BARRIER, Vector2.ZERO)
+				_add_hazard(Vector2(centre_x, centre_y), Vector2(width, thickness), _BRICK, thickness / float(_BRICK.get_height()), _BAR_TINT, Vector2.ZERO, true)
 		x += _layout.tiles_at(i)
 
 	# The end zone sits two tiles into the final floor segment.
@@ -150,11 +220,14 @@ func _build_obstacles() -> void:
 	add_child(end_zone)
 
 
-func _add_hazard(centre: Vector2, size: Vector2, texture: Texture2D, inset: Vector2) -> void:
+func _add_hazard(centre: Vector2, size: Vector2, texture: Texture2D, texture_scale: float, tint: Color, inset: Vector2, fit_tiles: bool = false) -> void:
 	var hazard: Hazard = HAZARD_SCENE.instantiate()
 	hazard.size = size
 	hazard.texture = texture
+	hazard.texture_scale = texture_scale
+	hazard.tint = tint
 	hazard.hitbox_inset = inset
+	hazard.fit_whole_tiles = fit_tiles
 	hazard.position = centre
 	add_child(hazard)
 
