@@ -26,7 +26,7 @@ description: "Task list for Touch Controls"
 ## Phase 3: User Story 2 - Easy to hit and read (P2)
 
 - [X] T008 [US2] Pressed-state look, translucency, symbols, safe-area and screen-density placement in `scripts/ui/touch_controls.gd` (FR-010 to FR-013)
-- [ ] T009 [US2] Check on a real phone: button size, thumb reach, notch clearance, SC-001 and SC-006 with testers (manual). Checked so far on an Android 15 emulator (Pixel 6 profile, 420 dpi): buttons appear by themselves, are sized and placed as designed, and real touches drive the game.
+- [ ] T009 [US2] Check on a real phone: button size, thumb reach, notch clearance, SC-001 and SC-006 with testers (manual). Checked so far on an Android 15 emulator (Pixel 6 profile, 420 dpi) and a Samsung Galaxy S25 Ultra (Android 17): buttons appear by themselves, are sized and placed as designed, and real touches drive the game. Still open: the tester-based criteria (SC-001, SC-004, SC-006) with several people.
 
 ## Phase 4: User Story 3 - Right controls on the right device (P3)
 

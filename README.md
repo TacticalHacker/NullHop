@@ -4,8 +4,8 @@ A small, original 2D platformer for Android. A hacker hops through a glitchy cod
 Built with [Godot 4.8](https://godotengine.org/) and GDScript, published under **Tactical Hacker**.
 
 > **Status: playable pre-alpha, v0.1.0.** One obstacle course with run, jump, double jump and duck, on
-> desktop and as a signed Android APK. The APK installs and plays in an Android 15 emulator; it has
-> not yet been tried on a physical phone. See [Play on Android](#play-on-android-sideload) and the
+> desktop and as a signed Android APK. Tested on a Samsung Galaxy S25 Ultra (Android 17) and in an
+> Android 15 emulator. See [Play on Android](#play-on-android-sideload) and the
 > [roadmap](#roadmap).
 
 ## Screenshots
