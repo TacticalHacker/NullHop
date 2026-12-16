@@ -34,8 +34,9 @@ committed. They live in GitHub secrets only. `export_presets.cfg` is committed a
 no passwords. A leaked signing key cannot be revoked.
 
 ### VII. Small and Shippable
-Version 1 scope is fixed: run, jump and double jump with touch buttons; spikes, gaps, moving
-platforms and one patrolling enemy; coins and an end flag; 3 short levels, a start screen and a
+Version 1 scope is fixed: run, jump, double jump and duck with touch buttons; spikes, gaps,
+overhead hazards, moving platforms and one patrolling enemy; coins and an end flag; 3 short
+levels, a start screen and a
 level-complete screen. Out of scope for v1: iOS, ads, in-app purchases, online leaderboards, save
 slots. Scope additions require amending this constitution first.
 
@@ -67,4 +68,8 @@ this file, bumping the version below, and noting the reason in the PR that makes
 Every PR review checks compliance with these principles, and added complexity must be justified.
 Runtime guidance for the coding agent is in `CLAUDE.md`.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-16 | **Last Amended**: 2026-12-16
+**Version**: 1.1.0 | **Ratified**: 2026-12-16 | **Last Amended**: 2026-12-16
+<!-- 1.1.0: v1 scope extended with ducking and overhead hazards (feature 001). -->
+<!-- 1.0.0: initial ratification. -->
+<!-- Sync impact: README Game/Controls/Roadmap updated to match. -->
+

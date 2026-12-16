@@ -10,8 +10,9 @@ Built with [Godot 4.8](https://godotengine.org/) and GDScript, published under *
 
 Version 1 is deliberately small:
 
-- **Player:** run, jump and double jump, with on-screen touch buttons (left, right, jump).
-- **Obstacles:** spikes, gaps you can fall into, moving platforms and one patrolling enemy.
+- **Player:** run at a fixed speed, jump, double jump and duck, with on-screen touch buttons (left, right, jump, duck).
+- **Obstacles:** spikes, gaps you can fall into, overhead hazards you duck under, moving platforms and one patrolling enemy.
+- **Difficulty:** moderate. New players should expect to fail a few times before finishing a level.
 - **Goal:** collect coins and reach the flag at the end of each level.
 - **Size:** 3 short levels, a start screen and a level-complete screen.
 - **Out of scope for v1:** iOS, ads, in-app purchases, online leaderboards, save slots.
@@ -22,6 +23,7 @@ Version 1 is deliberately small:
 | ------ | ----- | ---------------------- |
 | Move   | Left / right buttons | Arrow keys or A / D |
 | Jump, double jump | Jump button | Space |
+| Duck | Duck button | Down arrow or S |
 
 Touch buttons and keyboard map to the same input actions.
 
@@ -111,7 +113,7 @@ Specs are written to `specs/`.
 ## Roadmap
 
 - [ ] **1. Setup.** Godot 4.8, JDK 17 and Android SDK installed; blank scene runs on a phone over USB. *(Repo scaffold done.)*
-- [ ] **2. Player movement.** `CharacterBody2D` with gravity, run, jump, double jump and a short coyote-time grace jump.
+- [ ] **2. Player movement.** `CharacterBody2D` with gravity, fixed-speed run, jump, double jump, duck and a short coyote-time grace jump. *(Spec: [`specs/001-player-movement-obstacles`](specs/001-player-movement-obstacles/spec.md).)*
 - [ ] **3. Level and camera.** `TileMapLayer` level with collision, and a follow camera.
 - [ ] **4. Touch controls.** Left, right and jump buttons mapped to the same input actions as the keyboard.
 - [ ] **5. Hazards and enemy.** Spikes and gaps reset to the last checkpoint; moving platform; one patrolling enemy.
