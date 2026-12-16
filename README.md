@@ -3,9 +3,10 @@
 A small, original 2D platformer for Android. A hacker hops through a glitchy code world.
 Built with [Godot 4.8](https://godotengine.org/) and GDScript, published under **Tactical Hacker**.
 
-> **Status: pre-alpha, milestone 2 (player movement) written but untested.** The movement rules,
-> a placeholder course and the rule tests exist, but they have not yet been run in Godot. See
-> [Testing](#testing) and the [roadmap](#roadmap).
+> **Status: playable pre-alpha, v0.1.0.** One obstacle course with run, jump, double jump and duck, on
+> desktop and as a signed Android APK. The APK installs and plays in an Android 15 emulator; it has
+> not yet been tried on a physical phone. See [Play on Android](#play-on-android-sideload) and the
+> [roadmap](#roadmap).
 
 ## Screenshots
 
@@ -28,6 +29,10 @@ Built with [Godot 4.8](https://godotengine.org/) and GDScript, published under *
   </tr>
 </table>
 
+On a phone, the controls appear on screen:
+
+<p align="center"><img src="docs/screenshots/android-touch.png" alt="Null Hop running on an Android phone in landscape, with left, right, duck and jump buttons" width="80%"></p>
+
 ## Game
 
 Version 1 is deliberately small:
@@ -39,15 +44,17 @@ Version 1 is deliberately small:
 - **Size:** 3 short levels, a start screen and a level-complete screen.
 - **Out of scope for v1:** iOS, ads, in-app purchases, online leaderboards, save slots.
 
-### Controls (planned)
+### Controls
 
-| Action | Touch | Keyboard (desktop dev) |
-| ------ | ----- | ---------------------- |
-| Move   | Left / right buttons | Arrow keys or A / D |
-| Jump, double jump | Jump button | Space |
-| Duck | Duck button | Down arrow or S |
+| Action | Touch | Keyboard |
+| ------ | ----- | -------- |
+| Move   | Left / right buttons (bottom left) | Arrow keys or A / D |
+| Jump, double jump | Jump button (bottom right); tap again in the air | Space, W or Up |
+| Duck | Duck button (bottom right) | Down arrow or S |
 
-Touch buttons and keyboard map to the same input actions.
+Touch buttons and keyboard drive the same input actions, so both always work. The touch buttons show
+automatically on phones and hide on computers; run with `-- --touch` (or `NULLHOP_TOUCH=1`) to show
+them on a computer, where mouse clicks act as touches.
 
 ## Tech stack
 
@@ -56,8 +63,8 @@ Touch buttons and keyboard map to the same input actions.
 | Engine | Godot 4.8, standard (non-.NET) build |
 | Language | GDScript, statically typed |
 | Renderer | GL Compatibility, for the widest Android reach |
-| Art | [Kenney Pixel Platformer](https://kenney.nl/assets/pixel-platformer) (CC0) |
-| Tests | [GdUnit4](https://mikeschulze.github.io/gdUnit4/) (planned) |
+| Art | Sky Ruins tileset by CraftPix, plus original pixel art (see [Credits](#credits)) |
+| Tests | 118 rule tests in [GdUnit4](https://github.com/godot-gdunit-labs/gdUnit4) syntax |
 | CI/CD | GitHub Actions (planned) |
 | Spec workflow | [Spec Kit](https://github.com/github/spec-kit) with Claude Code |
 
@@ -66,8 +73,8 @@ Touch buttons and keyboard map to the same input actions.
 ### Prerequisites
 
 - [Godot 4.8](https://godotengine.org/download), standard build
-- To run on a phone: OpenJDK 17 and the Android SDK. Godot's export screen tells you if a part is
-  missing or too old. See Godot's *Exporting for Android* docs.
+- To build an Android APK: JDK 17, the Android SDK and Godot's export templates. See
+  [Building the Android APK](#building-the-android-apk).
 
 ### Run
 
@@ -81,12 +88,57 @@ Touch buttons and keyboard map to the same input actions.
 Controls: arrows or A / D to move, Space or W to jump (press again in the air to double jump),
 Down or S to duck.
 
+## Play on Android (sideload)
+
+The game ships as an APK you install directly, without the Play Store.
+
+1. Download `NullHop-<version>.apk` on your Android phone (Android 7.0 or newer).
+2. Open it. Android will ask you to allow installs from your browser or file manager
+   (*Settings > Apps > Special access > Install unknown apps*). Allow it for that one app.
+3. Tap **Install**, then open **Null Hop**. It asks for no permissions.
+4. Play in landscape. To update, install the newer APK over the old one; your phone keeps it as
+   long as it was signed with the same key.
+
+Check the download is intact by comparing its SHA-256 with the `.sha256` file next to it.
+
+## Building the Android APK
+
+One-time setup on a Mac (Windows and Linux are the same idea):
+
+1. **Godot 4.8** with its **export templates** (Editor > Manage Export Templates), or the Android
+   templates copied into `~/Library/Application Support/Godot/export_templates/4.8.stable/`.
+2. **JDK 17** (`brew install openjdk@17`).
+3. **Android SDK** with `platform-tools`, `build-tools;36.1.0`, `platforms;android-36` and
+   `cmdline-tools;latest` (the NDK is only needed for Gradle builds, which this project does not use).
+4. **A signing key**, kept outside the repository:
+
+   ```sh
+   mkdir -p ~/.nullhop-signing && cd ~/.nullhop-signing
+   keytool -genkeypair -keystore nullhop-release.keystore -alias nullhop -keyalg RSA \
+     -keysize 2048 -validity 10000 -dname "CN=Tactical Hacker, O=Tactical Hacker"
+   ```
+
+   Then create `~/.nullhop-signing/keystore.env` containing `export` lines for
+   `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `GODOT_ANDROID_KEYSTORE_RELEASE_USER` and
+   `GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD`. **Back this folder up and never commit it.** Phones only
+   accept an update signed with the same key as the installed app.
+
+Then build:
+
+```sh
+GODOT=/path/to/Godot tools/build_android.sh
+```
+
+This imports the assets, exports a release APK, checks its signature and writes
+`build/NullHop-<version>.apk` and a `.sha256` file. The version comes from `export_presets.cfg`
+(`version/name` for people, `version/code` which must go up with every release).
+
 ## Testing
 
-Rule tests use [GdUnit4](https://github.com/godot-gdunit-labs/gdUnit4) (v6.x) and live in
-`tests/rules/`. The addon is not vendored yet: install it from the Godot AssetLib tab into
-`addons/gdUnit4/` and enable it under Project Settings > Plugins, then run the tests from the
-GdUnit4 panel. GdUnit4 support for Godot 4.8 has not been confirmed.
+Rule tests live in `tests/rules/` and are written for [GdUnit4](https://github.com/godot-gdunit-labs/gdUnit4)
+(v6.x). The addon is not vendored: install it from the Godot AssetLib tab into `addons/gdUnit4/` and enable
+it under Project Settings > Plugins, then run the tests from the GdUnit4 panel. GdUnit4 support for
+Godot 4.8 has not been confirmed.
 
 ## Project structure
 
@@ -149,10 +201,10 @@ Specs are written to `specs/`.
 
 ## Roadmap
 
-- [ ] **1. Setup.** Godot 4.8, JDK 17 and Android SDK installed; blank scene runs on a phone over USB. *(Repo scaffold done.)*
-- [ ] **2. Player movement.** *(written, awaiting first run in Godot)* `CharacterBody2D` with gravity, fixed-speed run, jump, double jump, duck and a short coyote-time grace jump. *(Spec: [`specs/001-player-movement-obstacles`](specs/001-player-movement-obstacles/spec.md).)*
-- [ ] **3. Level and camera.** `TileMapLayer` level with collision, and a follow camera.
-- [ ] **4. Touch controls.** Left, right and jump buttons mapped to the same input actions as the keyboard.
+- [x] **1. Setup.** Godot 4.8, JDK 17 and Android SDK installed; the game builds as an APK.
+- [x] **2. Player movement.** `CharacterBody2D` with gravity, fixed-speed run, jump, double jump, duck and a short coyote-time grace jump. *(Spec: [`specs/001-player-movement-obstacles`](specs/001-player-movement-obstacles/spec.md).)*
+- [x] **3. Level and camera.** A hand-tuned obstacle course on floating islands, built from data and checked by a validator, with a follow camera.
+- [x] **4. Touch controls.** Left, right, jump and duck buttons mapped to the same input actions as the keyboard. *(Spec: [`specs/002-touch-controls`](specs/002-touch-controls/spec.md).)*
 - [ ] **5. Hazards and enemy.** Spikes and gaps reset to the last checkpoint; moving platform; one patrolling enemy.
 - [ ] **6. Coins, flag and screens.** Coin counter, end flag, start and level-complete screens, sound effects.
 - [ ] **7. Three levels and polish.** Levels 2 and 3, coin particles, small screen shake.
@@ -167,8 +219,6 @@ Specs are written to `specs/`.
   See `assets/third_party/craftpix/sky_ruins/NOTICE.md` before making this repository public.
 - Original art by Tactical Hacker, drawn in code and regenerable (Python standard library only): the
   hooded hacker (`tools/make_player_sprite.py`) and the spikes (`tools/make_world_art.py`).
-- Art: [Kenney](https://kenney.nl/) Pixel Platformer, CC0. Check the licence on each sound pack
-  before using it.
 
 ## Licence
 
