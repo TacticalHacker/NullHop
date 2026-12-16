@@ -3,8 +3,9 @@
 A small, original 2D platformer for Android. A hacker hops through a glitchy code world.
 Built with [Godot 4.8](https://godotengine.org/) and GDScript, published under **Tactical Hacker**.
 
-> **Status: pre-alpha, milestone 1 (setup).** The project scaffold, tooling and spec workflow are
-> in place. There is no playable build yet. See the [roadmap](#roadmap).
+> **Status: pre-alpha, milestone 2 (player movement) written but untested.** The movement rules,
+> a placeholder course and the rule tests exist, but they have not yet been run in Godot. See
+> [Testing](#testing) and the [roadmap](#roadmap).
 
 ## Game
 
@@ -52,7 +53,19 @@ Touch buttons and keyboard map to the same input actions.
 1. Clone the repo.
 2. Open Godot, choose **Import**, and select `project.godot` in this folder.
 3. The first open generates the git-ignored `.godot/` folder and imports assets. This takes a moment.
-4. Press **F5** to run. (There is no main scene until milestone 2 adds the first one.)
+4. Press **F5** to run the course (`scenes/levels/test_course.tscn`). The editor view stays empty
+   until you double-click a scene in the FileSystem panel; `scenes/levels/test_room.tscn` is an
+   empty room for trying the controls.
+
+Controls: arrows or A / D to move, Space or W to jump (press again in the air to double jump),
+Down or S to duck.
+
+## Testing
+
+Rule tests use [GdUnit4](https://github.com/godot-gdunit-labs/gdUnit4) (v6.x) and live in
+`tests/rules/`. The addon is not vendored yet: install it from the Godot AssetLib tab into
+`addons/gdUnit4/` and enable it under Project Settings > Plugins, then run the tests from the
+GdUnit4 panel. GdUnit4 support for Godot 4.8 has not been confirmed.
 
 ## Project structure
 
@@ -66,6 +79,7 @@ together, as Godot requires.
 │   ├── player/
 │   ├── enemy/
 │   ├── coin/
+│   ├── hazards/
 │   ├── levels/
 │   └── ui/
 ├── scripts/
@@ -113,7 +127,7 @@ Specs are written to `specs/`.
 ## Roadmap
 
 - [ ] **1. Setup.** Godot 4.8, JDK 17 and Android SDK installed; blank scene runs on a phone over USB. *(Repo scaffold done.)*
-- [ ] **2. Player movement.** `CharacterBody2D` with gravity, fixed-speed run, jump, double jump, duck and a short coyote-time grace jump. *(Spec: [`specs/001-player-movement-obstacles`](specs/001-player-movement-obstacles/spec.md).)*
+- [ ] **2. Player movement.** *(written, awaiting first run in Godot)* `CharacterBody2D` with gravity, fixed-speed run, jump, double jump, duck and a short coyote-time grace jump. *(Spec: [`specs/001-player-movement-obstacles`](specs/001-player-movement-obstacles/spec.md).)*
 - [ ] **3. Level and camera.** `TileMapLayer` level with collision, and a follow camera.
 - [ ] **4. Touch controls.** Left, right and jump buttons mapped to the same input actions as the keyboard.
 - [ ] **5. Hazards and enemy.** Spikes and gaps reset to the last checkpoint; moving platform; one patrolling enemy.

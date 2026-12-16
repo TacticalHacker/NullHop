@@ -1,113 +1,98 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Player Movement and Obstacles
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `001-player-movement-obstacles` | **Date**: 2026-12-16 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `/specs/001-player-movement-obstacles/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Build a fixed-speed player who can run, jump, double jump and duck, and a test course of spikes, gaps and overhead hazards that restarts on failure. All rules (movement, jump reach, course validity, attempt outcome) live in plain GDScript classes covered by GdUnit4 tests. Scenes are thin adapters. The course is data, and a validator proves it is passable and ramps up in difficulty. See [research.md](research.md) for decisions.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: GDScript, Godot 4.8 (standard build), statically typed
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: None at runtime. GdUnit4 v6.x for tests (addon, dev only); Godot 4.8 compatibility unverified (risk R1)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: N/A (no saves in v1)
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: GdUnit4 unit tests under `tests/rules/`; manual checks and playtest per [quickstart.md](quickstart.md)
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Android (landscape) via GL Compatibility; desktop keyboard for development
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: Mobile game (single Godot project, repository root)
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: 60 fps on a mid-range phone; restart in under 1 s (SC-008)
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: Rules free of scene-tree dependencies; one set of input actions for keyboard and touch; CC0 assets only (none needed here, placeholder shapes)
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: One course of about 130 tiles (about 2,300 px), one character, 3 obstacle kinds
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+*GATE: passed before Phase 0 and re-checked after Phase 1 design.*
 
-[Gates determined based on constitution file]
+| Principle | Status | Evidence |
+| --------- | ------ | -------- |
+| I. Rules in plain scripts | Pass | `PlayerMotion`, `JumpReach`, `CourseLayout`, `CourseValidator`, `AttemptRules` in `scripts/rules/`, no scene-tree use |
+| II. One scene per thing | Pass | Separate player, hazard, end zone and course scenes |
+| III. Signals over coupling | Pass | Two bus signals, [contracts/events.md](contracts/events.md); no node-path reaching |
+| IV. Test the rules | Pass | One GdUnit4 suite per rule class (see tasks); rules are written test-first |
+| V. Red CI blocks the merge | N/A now | CI is roadmap milestone 9; tests must pass locally until then |
+| VI. No secrets in Git | Pass | No keys or credentials involved |
+| VII. Small and shippable | Pass | Ducking and overhead hazards were added by constitution v1.1.0; no other scope added |
+
+No violations, so the Complexity Tracking table is not needed.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/001-player-movement-obstacles/
+├── plan.md
+├── research.md
+├── data-model.md
+├── quickstart.md
+├── contracts/
+│   ├── input-actions.md
+│   └── events.md
+├── checklists/
+│   └── requirements.md
+└── tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+project.godot                          autoloads + main scene added
+scripts/
+├── rules/                             pure, tested
+│   ├── movement_settings.gd           tunable numbers (Resource)
+│   ├── player_motion.gd               jump / double jump / duck / speed rules
+│   ├── jump_reach.gd                  how far and high a jump goes
+│   ├── course_layout.gd               segment data + the default course
+│   ├── course_validator.gd            passability and difficulty ramp checks
+│   └── attempt_rules.gd               running / failed / completed
+├── autoload/
+│   ├── input_actions.gd               registers the four actions
+│   └── event_bus.gd                   two signals
+└── entities/                          thin scene scripts
+    ├── player.gd
+    ├── hazard.gd
+    ├── end_zone.gd
+    └── course.gd
+scenes/
+├── player/player.tscn
+├── hazards/hazard.tscn                spike and overhead share one scene
+├── levels/test_room.tscn              empty room for the US1 independent test
+├── levels/end_zone.tscn
+└── levels/test_course.tscn            main scene
+tests/rules/
+├── test_player_motion.gd
+├── test_jump_reach.gd
+├── test_course_validator.gd
+└── test_attempt_rules.gd
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+**Structure Decision**: Single Godot project at the repository root, following the layout fixed in the README and constitution. A new `scenes/hazards/` folder is added because the hazard scene is shared by two obstacle kinds. Hazard art is placeholder rectangles, so no files are needed under `assets/`.

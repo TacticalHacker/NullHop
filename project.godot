@@ -12,7 +12,13 @@ config_version=5
 
 config/name="Null Hop"
 config/description="A small original 2D platformer for Android. A hacker hops through a glitchy code world."
+run/main_scene="res://scenes/levels/test_course.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
+
+[autoload]
+
+InputActions="*res://scripts/autoload/input_actions.gd"
+EventBus="*res://scripts/autoload/event_bus.gd"
 
 [display]
 
