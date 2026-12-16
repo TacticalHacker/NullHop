@@ -10,8 +10,8 @@ const CLOUDS_NEAR: Texture2D = preload("res://assets/sprites/backdrop/clouds_nea
 ## Each cloud layer: texture, how much of the camera's movement it follows (smaller is
 ## further away), drift speed in px/s, and its top edge on screen in px.
 const _CLOUD_LAYERS: Array[Dictionary] = [
-	{"texture": CLOUDS_FAR, "follow": 0.08, "drift": 5.0, "top": 10.0},
-	{"texture": CLOUDS_NEAR, "follow": 0.22, "drift": 11.0, "top": 175.0},
+	{"texture": CLOUDS_FAR, "follow": 0.08, "drift": 5.0, "top": 20.0},
+	{"texture": CLOUDS_NEAR, "follow": 0.22, "drift": 11.0, "top": 150.0},
 ]
 
 var _clouds: Array[TextureRect] = []

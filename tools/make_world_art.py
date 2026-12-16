@@ -234,10 +234,10 @@ def main(argv):
         os.path.join(world, "flag.png"): flag(),
         os.path.join(backdrop, "sky.png"): sky(),
         os.path.join(backdrop, "clouds_far.png"): clouds(
-            320, 180, [(40, 40, 1), (150, 70, 1), (250, 30, 1), (300, 100, 1)], 190
+            320, 180, [(40, 30, 1), (150, 62, 1), (250, 26, 1), (300, 112, 1), (95, 106, 1)], 190
         ),
         os.path.join(backdrop, "clouds_near.png"): clouds(
-            320, 180, [(60, 120, 2), (220, 140, 2)], 235
+            320, 180, [(60, 62, 2), (225, 74, 2)], 235
         ),
     }
     for path, img in made.items():
