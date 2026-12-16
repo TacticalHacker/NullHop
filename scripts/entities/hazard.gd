@@ -8,20 +8,26 @@ signal player_touched
 
 ## Size in px. The course sets this before adding the node.
 @export var size: Vector2 = Vector2(18.0, 12.0)
-## Placeholder colour until real art arrives.
-@export var color: Color = Color(0.95, 0.25, 0.3, 1.0)
+## Tiled across the hazard.
+@export var texture: Texture2D
+## Shrinks the touchable area on each side so the art's corners are not deadly (px).
+@export var hitbox_inset: Vector2 = Vector2.ZERO
 
 @onready var _collision: CollisionShape2D = $CollisionShape2D
-@onready var _visual: ColorRect = $ColorRect
+@onready var _visual: TextureRect = $Visual
 
 
 func _ready() -> void:
 	var shape := RectangleShape2D.new()
-	shape.size = size
+	shape.size = size - hitbox_inset * 2.0
 	_collision.shape = shape
+	# Keep the touchable area sitting on the floor side: only the top and sides shrink.
+	_collision.position = Vector2(0.0, hitbox_inset.y)
+	_visual.texture = texture
+	_visual.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_visual.stretch_mode = TextureRect.STRETCH_TILE
 	_visual.size = size
 	_visual.position = -size * 0.5
-	_visual.color = color
 	body_entered.connect(_on_body_entered)
 
 

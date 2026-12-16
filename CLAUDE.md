@@ -14,6 +14,7 @@ The Godot project root is the repo root (`project.godot`).
 - `scripts/autoload/` singletons (keep minimal, e.g. an event bus)
 - `assets/` sprites, audio, fonts (CC0 / permissive only, note the source)
 - `tests/` GdUnit4 tests
+- `tools/` asset generators, e.g. `make_player_sprite.py` builds `assets/sprites/player.png`
 - `specs/`, `docs/` Spec Kit output and docs (hidden from Godot by `.gdignore`)
 - `.specify/`, `.claude/skills/` Spec Kit setup
 

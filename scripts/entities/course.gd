@@ -21,10 +21,16 @@ const START_OFFSET_TILES: int = 2
 ## Engine metadata key that keeps the attempt count across scene reloads.
 const ATTEMPTS_META: StringName = &"nullhop_attempts"
 
-const _FLOOR_COLOR: Color = Color(0.22, 0.27, 0.36, 1.0)
-const _SPIKE_COLOR: Color = Color(0.95, 0.25, 0.3, 1.0)
-const _OVERHEAD_COLOR: Color = Color(0.7, 0.35, 0.95, 1.0)
-const _BACKGROUND_COLOR: Color = Color(0.04, 0.06, 0.09, 1.0)
+const _BACKGROUND_COLOR: Color = Color(0.26, 0.63, 1.0, 1.0)
+
+# World art (see tools/make_world_art.py). Floors are floating islands: grass, dirt, rocky underside.
+const _GRASS_TOP: Texture2D = preload("res://assets/sprites/world/grass_top.png")
+const _DIRT: Texture2D = preload("res://assets/sprites/world/dirt.png")
+const _ROCK_BOTTOM: Texture2D = preload("res://assets/sprites/world/rock_bottom.png")
+const _SPIKES: Texture2D = preload("res://assets/sprites/world/spikes.png")
+const _BARRIER: Texture2D = preload("res://assets/sprites/world/barrier.png")
+## Spikes only hurt where they look sharp: shrink the touchable area (px per side, top).
+const _SPIKE_HITBOX_INSET: Vector2 = Vector2(2.0, 1.5)
 
 ## Tuning values. Leave empty to use the defaults in MovementSettings.
 @export var settings: MovementSettings
@@ -43,6 +49,7 @@ func _ready() -> void:
 		push_error("Course problem: %s" % problem)
 
 	RenderingServer.set_default_clear_color(_BACKGROUND_COLOR)
+	add_child(Backdrop.new())
 	_build_floors()
 	_build_obstacles()
 	_build_walls()
@@ -63,7 +70,7 @@ func _physics_process(_delta: float) -> void:
 func _on_attempt_failed(_reason: StringName) -> void:
 	if not _attempt.fail():
 		return
-	_player.set_physics_process(false)
+	_player.defeat()
 	await get_tree().create_timer(RESTART_DELAY).timeout
 	get_tree().reload_current_scene()
 
@@ -71,8 +78,8 @@ func _on_attempt_failed(_reason: StringName) -> void:
 func _on_attempt_completed() -> void:
 	if not _attempt.complete():
 		return
-	_player.set_physics_process(false)
-	_message.text = "COURSE COMPLETE"
+	_player.celebrate()
+	_message.text = "COURSE COMPLETE!"
 	await get_tree().create_timer(COMPLETE_DELAY).timeout
 	get_tree().reload_current_scene()
 
@@ -96,24 +103,26 @@ func _build_floors() -> void:
 
 func _add_floor(from_x: int, to_x: int) -> void:
 	var width: float = float(to_x - from_x)
-	_add_solid(Vector2(float(from_x) + width * 0.5, FLOOR_THICKNESS_PX * 0.5), Vector2(width, FLOOR_THICKNESS_PX), _FLOOR_COLOR)
-
-
-func _add_solid(centre: Vector2, size: Vector2, color: Color) -> void:
 	var body := StaticBody2D.new()
 	body.collision_layer = 1
 	body.collision_mask = 0
-	body.position = centre
+	body.position = Vector2(float(from_x) + width * 0.5, FLOOR_THICKNESS_PX * 0.5)
 	var collision := CollisionShape2D.new()
 	var shape := RectangleShape2D.new()
-	shape.size = size
+	shape.size = Vector2(width, FLOOR_THICKNESS_PX)
 	collision.shape = shape
 	body.add_child(collision)
-	var visual := ColorRect.new()
-	visual.size = size
-	visual.position = -size * 0.5
-	visual.color = color
-	body.add_child(visual)
+	# Three tile rows stacked: grass top, dirt, rocky underside.
+	var rows: Array[Texture2D] = [_GRASS_TOP, _DIRT, _ROCK_BOTTOM]
+	for i in rows.size():
+		var row := TextureRect.new()
+		row.texture = rows[i]
+		row.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		row.stretch_mode = TextureRect.STRETCH_TILE
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.size = Vector2(width, float(rows[i].get_height()))
+		row.position = Vector2(-width * 0.5, -FLOOR_THICKNESS_PX * 0.5 + float(i * rows[0].get_height()))
+		body.add_child(row)
 	add_child(body)
 
 
@@ -126,11 +135,11 @@ func _build_obstacles() -> void:
 		match _layout.kind_at(i):
 			CourseLayout.Kind.SPIKES:
 				var height: float = CourseLayout.SPIKE_HEIGHT_PX
-				_add_hazard(Vector2(centre_x, -height * 0.5), Vector2(width, height), _SPIKE_COLOR)
+				_add_hazard(Vector2(centre_x, -height * 0.5), Vector2(width, height), _SPIKES, _SPIKE_HITBOX_INSET)
 			CourseLayout.Kind.OVERHEAD:
 				var thickness: float = CourseLayout.OVERHEAD_THICKNESS_PX
 				var centre_y: float = -(CourseLayout.OVERHEAD_CLEARANCE_PX + thickness * 0.5)
-				_add_hazard(Vector2(centre_x, centre_y), Vector2(width, thickness), _OVERHEAD_COLOR)
+				_add_hazard(Vector2(centre_x, centre_y), Vector2(width, thickness), _BARRIER, Vector2.ZERO)
 		x += _layout.tiles_at(i)
 
 	# The end zone sits two tiles into the final floor segment.
@@ -141,10 +150,11 @@ func _build_obstacles() -> void:
 	add_child(end_zone)
 
 
-func _add_hazard(centre: Vector2, size: Vector2, color: Color) -> void:
+func _add_hazard(centre: Vector2, size: Vector2, texture: Texture2D, inset: Vector2) -> void:
 	var hazard: Hazard = HAZARD_SCENE.instantiate()
 	hazard.size = size
-	hazard.color = color
+	hazard.texture = texture
+	hazard.hitbox_inset = inset
 	hazard.position = centre
 	add_child(hazard)
 
@@ -177,7 +187,11 @@ func _build_hud() -> void:
 	Engine.set_meta(ATTEMPTS_META, attempts)
 	var layer := CanvasLayer.new()
 	_message = Label.new()
-	_message.position = Vector2(8.0, 6.0)
+	_message.position = Vector2(8.0, 4.0)
 	_message.text = "Attempt %d" % attempts
+	_message.add_theme_font_size_override("font_size", 18)
+	_message.add_theme_color_override("font_color", Color.WHITE)
+	_message.add_theme_color_override("font_outline_color", Color(0.08, 0.16, 0.35, 1.0))
+	_message.add_theme_constant_override("outline_size", 5)
 	layer.add_child(_message)
 	add_child(layer)

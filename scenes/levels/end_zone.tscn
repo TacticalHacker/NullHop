@@ -9,6 +9,5 @@ script = ExtResource("1_endzone")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 
-[node name="ColorRect" type="ColorRect" parent="."]
-offset_right = 18.0
-offset_bottom = 90.0
+[node name="Visual" type="TextureRect" parent="."]
+mouse_filter = 2
