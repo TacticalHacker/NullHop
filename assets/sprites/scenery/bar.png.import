@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c8q6cjrjwgwvj"
-path="res://.godot/imported/tree.png-731605eecb4c8457f3d2089987513f1d.ctex"
+uid="uid://cl06guonn3i4t"
+path="res://.godot/imported/bar.png-6cca8c9b792f16823ff988145de31a4c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/third_party/craftpix/sky_ruins/tree.png"
-dest_files=["res://.godot/imported/tree.png-731605eecb4c8457f3d2089987513f1d.ctex"]
+source_file="res://assets/sprites/scenery/bar.png"
+dest_files=["res://.godot/imported/bar.png-6cca8c9b792f16823ff988145de31a4c.ctex"]
 
 [params]
 
@@ -24,7 +24,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5

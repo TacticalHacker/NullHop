@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bmi3udo4h6cjj"
-path="res://.godot/imported/brick.png-1db0ac994102998fb863ff0ea15c1336.ctex"
+uid="uid://cwm3oqgq48agu"
+path="res://.godot/imported/ruins.png-8ba465b9265005c79eaabd9195289fa4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/third_party/craftpix/sky_ruins/brick.png"
-dest_files=["res://.godot/imported/brick.png-1db0ac994102998fb863ff0ea15c1336.ctex"]
+source_file="res://assets/sprites/scenery/ruins.png"
+dest_files=["res://.godot/imported/ruins.png-8ba465b9265005c79eaabd9195289fa4.ctex"]
 
 [params]
 
@@ -24,7 +24,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5

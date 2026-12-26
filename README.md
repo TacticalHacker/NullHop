@@ -12,7 +12,7 @@ Built with [Godot 4.8](https://godotengine.org/) and GDScript, published under *
 
 <table>
   <tr>
-    <td><img src="docs/screenshots/run.png" alt="The hacker runs across a floating island past a signpost and a tree" width="100%"></td>
+    <td><img src="docs/screenshots/run.png" alt="The hacker runs across a floating island of stone cubes past an arrow sign and a cube tree, under a sunset sky" width="100%"></td>
     <td><img src="docs/screenshots/jump.png" alt="Jumping over a row of spikes" width="100%"></td>
   </tr>
   <tr>
@@ -20,18 +20,18 @@ Built with [Godot 4.8](https://godotengine.org/) and GDScript, published under *
     <td align="center"><sub>Jump (and double jump) over spikes and gaps</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/duck.png" alt="Ducking under a low stone bar" width="100%"></td>
-    <td><img src="docs/screenshots/goal.png" alt="Reaching the goal portal with confetti" width="100%"></td>
+    <td><img src="docs/screenshots/duck.png" alt="Ducking under a low magenta glitch block" width="100%"></td>
+    <td><img src="docs/screenshots/goal.png" alt="Reaching the static-filled goal portal with confetti" width="100%"></td>
   </tr>
   <tr>
-    <td align="center"><sub>Duck under low bars</sub></td>
+    <td align="center"><sub>Duck under low glitch blocks</sub></td>
     <td align="center"><sub>Reach the portal to finish the course</sub></td>
   </tr>
 </table>
 
 On a phone, the controls appear on screen:
 
-<p align="center"><img src="docs/screenshots/android-touch.png" alt="Null Hop running on an Android phone in landscape, with left, right, duck and jump buttons" width="80%"></p>
+<p align="center"><img src="docs/screenshots/android-touch.png" alt="Null Hop in landscape at phone resolution, with left, right, duck and jump buttons" width="80%"></p>
 
 ## Game
 
@@ -63,7 +63,7 @@ them on a computer, where mouse clicks act as touches.
 | Engine | Godot 4.8, standard (non-.NET) build |
 | Language | GDScript, statically typed |
 | Renderer | GL Compatibility, for the widest Android reach |
-| Art | Sky Ruins tileset by CraftPix, plus original pixel art (see [Credits](#credits)) |
+| Art | Original pixel art drawn in code, Glitch Dusk style (see [Credits](#credits)) |
 | Tests | 118 rule tests in [GdUnit4](https://github.com/godot-gdunit-labs/gdUnit4) syntax |
 | CI/CD | GitHub Actions (planned) |
 | Spec workflow | [Spec Kit](https://github.com/github/spec-kit) with Claude Code |
@@ -213,12 +213,12 @@ Specs are written to `specs/`.
 
 ## Credits
 
-- World art: "Sky Ruins 2D Platformer Tileset" by [CraftPix.net](https://craftpix.net/freebies/free-sky-ruins-2d-platformer-tileset/)
-  (floating islands, sky, clouds, portal, trees, bricks). Free for commercial games under CraftPix's
-  [freebie licence](https://craftpix.net/file-licenses/), which forbids redistributing the source files.
-  See `assets/third_party/craftpix/sky_ruins/NOTICE.md` before making this repository public.
-- Original art by Tactical Hacker, drawn in code and regenerable (Python standard library only): the
-  hooded hacker (`tools/make_player_sprite.py`) and the spikes (`tools/make_world_art.py`).
+- All art is original, by Tactical Hacker, drawn in code and regenerable (Python standard library only):
+  - the hooded hacker: `tools/make_player_sprite.py`
+  - the Glitch Dusk scenery (cube islands, sunset sky, blocky clouds, cube trees, sign, ruins,
+    glitch-block bars and the static portal): `tools/make_scenery_art.py`
+  - the spikes: `tools/make_world_art.py`
+  - the app icon: `tools/make_icon.py`
 
 ## Licence
 

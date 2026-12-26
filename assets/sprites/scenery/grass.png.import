@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://db4p6b7vbhqk7"
-path="res://.godot/imported/clouds.png-75af87bd9df6ce6f72879e7581ecfbc2.ctex"
+uid="uid://b3dg25ik0msee"
+path="res://.godot/imported/grass.png-104dc3e0f873343cc68bb9218a86795d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/third_party/craftpix/sky_ruins/clouds.png"
-dest_files=["res://.godot/imported/clouds.png-75af87bd9df6ce6f72879e7581ecfbc2.ctex"]
+source_file="res://assets/sprites/scenery/grass.png"
+dest_files=["res://.godot/imported/grass.png-104dc3e0f873343cc68bb9218a86795d.ctex"]
 
 [params]
 
@@ -24,7 +24,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5

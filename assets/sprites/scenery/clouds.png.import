@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://6h686vwykv6o"
-path="res://.godot/imported/island_cap.png-49d07fced250b2adb371bed5b472f2cd.ctex"
+uid="uid://bjc2akc6hsy50"
+path="res://.godot/imported/clouds.png-1c4d00210ee150993fa265b6520aeb25.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/third_party/craftpix/sky_ruins/island_cap.png"
-dest_files=["res://.godot/imported/island_cap.png-49d07fced250b2adb371bed5b472f2cd.ctex"]
+source_file="res://assets/sprites/scenery/clouds.png"
+dest_files=["res://.godot/imported/clouds.png-1c4d00210ee150993fa265b6520aeb25.ctex"]
 
 [params]
 
@@ -24,7 +24,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5

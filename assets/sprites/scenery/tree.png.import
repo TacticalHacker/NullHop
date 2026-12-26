@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d3rc02it4yr1x"
-path="res://.godot/imported/column.png-477d302d1221658d5ca048b15feba30d.ctex"
+uid="uid://cyxuw4p5yjbag"
+path="res://.godot/imported/tree.png-74ca0935c0b9c0721f5e3f10f4d4423f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/third_party/craftpix/sky_ruins/column.png"
-dest_files=["res://.godot/imported/column.png-477d302d1221658d5ca048b15feba30d.ctex"]
+source_file="res://assets/sprites/scenery/tree.png"
+dest_files=["res://.godot/imported/tree.png-74ca0935c0b9c0721f5e3f10f4d4423f.ctex"]
 
 [params]
 
@@ -24,7 +24,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5
