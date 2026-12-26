@@ -1,12 +1,14 @@
 # Null Hop
 
-A small, original 2D platformer for Android. A hacker hops through a glitchy code world.
+A small, original 2D platformer for Android and the web (including iPhone, as a Home Screen web
+app). A hacker hops through a glitchy code world.
 Built with [Godot 4.8](https://godotengine.org/) and GDScript, published under **Tactical Hacker**.
 
 > **Status: playable pre-alpha, v0.1.0.** One obstacle course with run, jump, double jump and duck, on
 > desktop and as a signed Android APK. Tested on a Samsung Galaxy S25 Ultra (Android 17) and in an
-> Android 15 emulator. See [Play on Android](#play-on-android-sideload) and the
-> [roadmap](#roadmap).
+> Android 15 emulator. A web build for iPhone and other browsers exports, but has not yet been tried
+> on a real iPhone. See [Play on Android](#play-on-android-sideload),
+> [Play on iPhone](#play-on-iphone-web-app) and the [roadmap](#roadmap).
 
 ## Screenshots
 
@@ -42,7 +44,8 @@ Version 1 is deliberately small:
 - **Difficulty:** moderate. New players should expect to fail a few times before finishing a level.
 - **Goal:** collect coins and reach the flag at the end of each level.
 - **Size:** 3 short levels, a start screen and a level-complete screen.
-- **Out of scope for v1:** iOS, ads, in-app purchases, online leaderboards, save slots.
+- **Out of scope for v1:** a native iOS app (iPhone gets the web app instead), ads, in-app purchases,
+  online leaderboards, save slots.
 
 ### Controls
 
@@ -62,10 +65,11 @@ them on a computer, where mouse clicks act as touches.
 | ---- | ------ |
 | Engine | Godot 4.8, standard (non-.NET) build |
 | Language | GDScript, statically typed |
-| Renderer | GL Compatibility, for the widest Android reach |
+| Renderer | GL Compatibility, for the widest Android reach (WebGL 2 on the web) |
+| Platforms | Android APK; web build, single-threaded, installable as a web app on iPhone and Android |
 | Art | Original pixel art drawn in code, Glitch Dusk style (see [Credits](#credits)) |
-| Tests | 118 rule tests in [GdUnit4](https://github.com/godot-gdunit-labs/gdUnit4) syntax |
-| CI/CD | GitHub Actions (planned) |
+| Tests | 124 rule tests in [GdUnit4](https://github.com/godot-gdunit-labs/gdUnit4) syntax |
+| CI/CD | GitHub Actions: web build on every PR, published to GitHub Pages from `main`; tests planned |
 | Spec workflow | [Spec Kit](https://github.com/github/spec-kit) with Claude Code |
 
 ## Getting started
@@ -75,6 +79,8 @@ them on a computer, where mouse clicks act as touches.
 - [Godot 4.8](https://godotengine.org/download), standard build
 - To build an Android APK: JDK 17, the Android SDK and Godot's export templates. See
   [Building the Android APK](#building-the-android-apk).
+- To build the web version: Godot's export templates only. See
+  [Building the web version](#building-the-web-version).
 
 ### Run
 
@@ -133,6 +139,50 @@ This imports the assets, exports a release APK, checks its signature and writes
 `build/NullHop-<version>.apk` and a `.sha256` file. The version comes from `export_presets.cfg`
 (`version/name` for people, `version/code` which must go up with every release).
 
+## Play on iPhone (web app)
+
+On iPhone the game runs in Safari as a web app you add to the Home Screen. It then opens full screen,
+like an app, with the same touch buttons, and keeps working offline after the first load.
+
+1. Open **https://tacticalhacker.github.io/NullHop/** in **Safari**.
+2. Tap **Share**, then **Add to Home Screen**, then **Add**.
+3. Open **Null Hop** from the Home Screen and turn the phone sideways. In portrait the game asks you
+   to turn it.
+
+The first load downloads about 10 MB. The touch buttons stay clear of the notch, the rounded corners
+and the home bar. The same address works in Chrome on Android (menu > **Add to Home screen**) and in
+desktop browsers, with the keyboard.
+
+## Building the web version
+
+```sh
+GODOT=/path/to/Godot tools/build_web.sh           # writes build/web/
+GODOT=/path/to/Godot tools/build_web.sh --serve   # and serves it at http://localhost:8060
+```
+
+This uses the **Web** export preset in `export_presets.cfg`:
+
+- **Single-threaded** (`variant/thread_support=false`), so it needs no special server headers and runs
+  on plain static hosting such as GitHub Pages, and in iPhone Safari.
+- **Progressive web app** on: Godot writes the manifest, a service worker for offline play and the
+  icons (`assets/icons/icon_144.png`, `icon_180.png` for the iPhone Home Screen, and `icon.png`).
+- **Page shell** `web/shell.html`, based on Godot's default, adds what the iPhone needs: full screen
+  from the Home Screen, the safe-area insets for the touch buttons, no zoom or text selection on long
+  presses, and the "turn your phone sideways" notice.
+
+Upload everything in `build/web/` to any static https host. Service workers and Add to Home Screen
+need https; `localhost` is fine for trying it on a computer.
+
+### Publishing to GitHub Pages
+
+`.github/workflows/web.yml` builds the web version on every pull request, and on every push to `main`
+also publishes it to **https://tacticalhacker.github.io/NullHop/**. It downloads Godot 4.8 and its
+export templates from Godot's official release, checks them against the release's SHA-512 sums, and
+caches them between runs.
+
+One-time setup: in the repository's **Settings > Pages > Build and deployment**, set **Source** to
+**GitHub Actions**. To publish without a new commit, run the workflow from the **Actions** tab.
+
 ## Testing
 
 Rule tests live in `tests/rules/` and are written for [GdUnit4](https://github.com/godot-gdunit-labs/gdUnit4)
@@ -163,7 +213,8 @@ together, as Godot requires.
 ├── assets/              sprites, audio, fonts (CC0 / permissive; note each source)
 │   └── sprites/             player, world tiles and sky art, generated by tools/
 ├── tests/               GdUnit4 tests
-├── tools/               asset generators (e.g. make_player_sprite.py), hidden from Godot
+├── tools/               asset generators (e.g. make_player_sprite.py) and build scripts, hidden from Godot
+├── web/                 page shell for the web build (iPhone web app)
 ├── docs/                project docs (hidden from Godot via .gdignore)
 ├── specs/               Spec Kit feature specs (hidden from Godot via .gdignore)
 ├── .specify/            Spec Kit templates, scripts and the constitution
@@ -218,7 +269,8 @@ Specs are written to `specs/`.
   - the Glitch Dusk scenery (cube islands, sunset sky, blocky clouds, cube trees, sign, ruins,
     glitch-block bars and the static portal): `tools/make_scenery_art.py`
   - the spikes: `tools/make_world_art.py`
-  - the app icon: `tools/make_icon.py`
+  - the app icon and the web app icons: `tools/make_icon.py`
+- The web page shell `web/shell.html` is based on Godot's default web shell (MIT licence).
 
 ## Licence
 

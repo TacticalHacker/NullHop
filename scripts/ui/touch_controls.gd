@@ -95,13 +95,12 @@ func _apply() -> void:
 
 
 ## Works out where the buttons go for the current screen: size in millimetres from the screen
-## density, placed inside the safe area (notches, rounded corners).
+## density, placed inside the safe area (notches, rounded corners, the home bar). ScreenSafeArea
+## reads both, including in a phone browser.
 func _relayout() -> void:
 	var view: Vector2 = get_viewport().get_visible_rect().size
-	var window: Vector2 = Vector2(DisplayServer.window_get_size())
-	var px_per_unit: float = window.x / view.x if view.x > 0.0 else 1.0
-	var safe: Rect2 = TouchLayout.safe_area_in_units(Rect2(DisplayServer.get_display_safe_area()), px_per_unit, view)
-	var per_mm: float = TouchLayout.units_per_mm(DisplayServer.screen_get_dpi(), px_per_unit)
+	var safe: Rect2 = ScreenSafeArea.safe_area_in_units(view)
+	var per_mm: float = TouchLayout.units_per_mm(ScreenSafeArea.dpi(), ScreenSafeArea.px_per_unit(view))
 	_button_rects = TouchLayout.button_rects(safe, per_mm)
 	_tracker.set_rects(TouchLayout.hit_rects(_button_rects, per_mm))
 	_apply()

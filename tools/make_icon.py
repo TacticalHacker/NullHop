@@ -8,6 +8,8 @@ Writes:
   assets/icons/icon_192.png                  Android main icon
   assets/icons/icon_foreground_432.png       Android adaptive icon, foreground (transparent)
   assets/icons/icon_background_432.png       Android adaptive icon, background
+  assets/icons/icon_144.png                  web app icon (manifest)
+  assets/icons/icon_180.png                  web app icon for the iPhone Home Screen (Apple touch icon)
 Run tools/make_player_sprite.py first: the icon reuses frame 0 of assets/sprites/player.png.
 """
 import os
@@ -124,7 +126,8 @@ def main():
     _, _, sprite = load_png(os.path.join(ROOT, "assets", "sprites", "player.png"))
     outputs = {}
     # Full icons: scenery plus the hacker standing on the island.
-    for name, size, scale in (("icon.png", 512, 13), ("assets/icons/icon_192.png", 192, 5)):
+    for name, size, scale in (("icon.png", 512, 13), ("assets/icons/icon_192.png", 192, 5),
+                              ("assets/icons/icon_144.png", 144, 4), ("assets/icons/icon_180.png", 180, 5)):
         pix, ground = background(size)
         paste_sprite(pix, sprite, scale, ground + int(size * 0.02), size // 2)
         outputs[name] = (size, pix)
