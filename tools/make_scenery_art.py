@@ -378,16 +378,12 @@ def glitch_dusk():
         ruins.rect(x0, y0, x0 + 1, y0 + 9, C_HI)
         ruins.rect(x0, y0 + 8, x0 + 9, y0 + 9, C_DEEP)
 
-    for y0 in (12, 21, 30, 39):
-        cube(4, y0)
-    for y0 in (21, 30, 39):
-        cube(40, y0)
-    for x0 in (4, 13, 22):
-        cube(x0, 3, C_DK)
-    cube(40, 12, C_DK)
-    cube(25, 39, C_DK)
-    ruins.put(29, 43, CYAN)
-    ruins.put(8, 25, PINK)
+    # A crumbled wall of cubes, stepping down to the right. It stands partly behind the portal.
+    for col, height in enumerate((5, 4, 4, 3, 2, 1)):
+        for row in range(height):
+            cube(2 + col * 9, 39 - row * 9, C if row < height - 1 else C_DK)
+    ruins.put(24, 33, CYAN)
+    ruins.put(7, 16, PINK)
     ruins.outline(OUT)
     a["ruins"] = ruins
 

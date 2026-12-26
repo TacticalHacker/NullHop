@@ -12,7 +12,7 @@ Built with [Godot 4.8](https://godotengine.org/) and GDScript, published under *
 
 <table>
   <tr>
-    <td><img src="docs/screenshots/run.png" alt="The hacker runs across a floating island past a signpost and a tree" width="100%"></td>
+    <td><img src="docs/screenshots/run.png" alt="The hacker runs across a floating island of stone cubes past an arrow sign and a cube tree, under a sunset sky" width="100%"></td>
     <td><img src="docs/screenshots/jump.png" alt="Jumping over a row of spikes" width="100%"></td>
   </tr>
   <tr>
@@ -20,18 +20,18 @@ Built with [Godot 4.8](https://godotengine.org/) and GDScript, published under *
     <td align="center"><sub>Jump (and double jump) over spikes and gaps</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/duck.png" alt="Ducking under a low stone bar" width="100%"></td>
-    <td><img src="docs/screenshots/goal.png" alt="Reaching the goal portal with confetti" width="100%"></td>
+    <td><img src="docs/screenshots/duck.png" alt="Ducking under a low magenta glitch block" width="100%"></td>
+    <td><img src="docs/screenshots/goal.png" alt="Reaching the static-filled goal portal with confetti" width="100%"></td>
   </tr>
   <tr>
-    <td align="center"><sub>Duck under low bars</sub></td>
+    <td align="center"><sub>Duck under low glitch blocks</sub></td>
     <td align="center"><sub>Reach the portal to finish the course</sub></td>
   </tr>
 </table>
 
 On a phone, the controls appear on screen:
 
-<p align="center"><img src="docs/screenshots/android-touch.png" alt="Null Hop running on an Android phone in landscape, with left, right, duck and jump buttons" width="80%"></p>
+<p align="center"><img src="docs/screenshots/android-touch.png" alt="Null Hop in landscape at phone resolution, with left, right, duck and jump buttons" width="80%"></p>
 
 ## Game
 
