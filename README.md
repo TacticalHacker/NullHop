@@ -69,7 +69,7 @@ them on a computer, where mouse clicks act as touches.
 | Platforms | Android APK; web build, single-threaded, installable as a web app on iPhone and Android |
 | Art | Original pixel art drawn in code, Glitch Dusk style (see [Credits](#credits)) |
 | Tests | 124 rule tests in [GdUnit4](https://github.com/godot-gdunit-labs/gdUnit4) syntax |
-| CI/CD | GitHub Actions (planned) |
+| CI/CD | GitHub Actions: web build on every PR, published to GitHub Pages from `main`; tests planned |
 | Spec workflow | [Spec Kit](https://github.com/github/spec-kit) with Claude Code |
 
 ## Getting started
@@ -144,7 +144,7 @@ This imports the assets, exports a release APK, checks its signature and writes
 On iPhone the game runs in Safari as a web app you add to the Home Screen. It then opens full screen,
 like an app, with the same touch buttons, and keeps working offline after the first load.
 
-1. Open the game's web address in **Safari** (it must be served over https).
+1. Open **https://tacticalhacker.github.io/NullHop/** in **Safari**.
 2. Tap **Share**, then **Add to Home Screen**, then **Add**.
 3. Open **Null Hop** from the Home Screen and turn the phone sideways. In portrait the game asks you
    to turn it.
@@ -172,6 +172,16 @@ This uses the **Web** export preset in `export_presets.cfg`:
 
 Upload everything in `build/web/` to any static https host. Service workers and Add to Home Screen
 need https; `localhost` is fine for trying it on a computer.
+
+### Publishing to GitHub Pages
+
+`.github/workflows/web.yml` builds the web version on every pull request, and on every push to `main`
+also publishes it to **https://tacticalhacker.github.io/NullHop/**. It downloads Godot 4.8 and its
+export templates from Godot's official release, checks them against the release's SHA-512 sums, and
+caches them between runs.
+
+One-time setup: in the repository's **Settings > Pages > Build and deployment**, set **Source** to
+**GitHub Actions**. To publish without a new commit, run the workflow from the **Actions** tab.
 
 ## Testing
 
