@@ -1,6 +1,6 @@
 # Null Hop
 
-Small original 2D platformer for Android, built in Godot 4.8 (GDScript, GL Compatibility).
+Small original 2D platformer for Android and the web (iPhone web app), built in Godot 4.8 (GDScript, GL Compatibility).
 Published under Tactical Hacker. Read `.specify/memory/constitution.md` before changing anything;
 it is the source of truth for architecture and scope.
 
@@ -14,7 +14,8 @@ The Godot project root is the repo root (`project.godot`).
 - `scripts/autoload/` singletons (keep minimal, e.g. an event bus)
 - `assets/` sprites, audio, fonts (CC0 / permissive only, note the source)
 - `tests/` GdUnit4 tests
-- `tools/` asset generators (`make_player_sprite.py`, `make_scenery_art.py`, `make_world_art.py`, `make_icon.py`) and `build_android.sh`, which builds the signed APK into `build/`
+- `tools/` asset generators (`make_player_sprite.py`, `make_scenery_art.py`, `make_world_art.py`, `make_icon.py`) `build_android.sh`, which builds the signed APK into `build/`, and `build_web.sh`, which builds the web version into `build/web/`
+- `web/` page shell for the web export (`shell.html`, used by the "Web" preset)
 - `specs/`, `docs/` Spec Kit output and docs (hidden from Godot by `.gdignore`)
 - `.specify/`, `.claude/skills/` Spec Kit setup
 

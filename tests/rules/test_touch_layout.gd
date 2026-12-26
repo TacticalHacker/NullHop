@@ -174,6 +174,47 @@ func test_a_safe_area_larger_than_the_window_is_clipped_to_it() -> void:
 	assert_bool(Rect2(Vector2.ZERO, VIEW).encloses(safe)).is_true()
 
 
+# --- Web build on phones (iPhone web app): density and safe area from the browser ---------------
+
+func test_mobile_web_density_follows_the_pixel_ratio() -> void:
+	# An iPhone reports 3 screen px per CSS px; at 160 CSS px per inch that is 480 dpi.
+	assert_float(TouchLayout.mobile_web_dpi(3.0)).is_equal_approx(480.0, 0.001)
+
+
+func test_mobile_web_density_survives_a_missing_pixel_ratio() -> void:
+	assert_float(TouchLayout.mobile_web_dpi(0.0)).is_equal_approx(TouchLayout.MOBILE_WEB_CSS_PX_PER_INCH, 0.001)
+
+
+func test_mobile_web_buttons_keep_their_size_in_millimetres() -> void:
+	# iPhone landscape: 2532 x 1170 screen px at a pixel ratio of 3, game view 780 x 360 units.
+	var px_per_unit: float = 1170.0 / 360.0
+	var per_mm: float = TouchLayout.units_per_mm(TouchLayout.mobile_web_dpi(3.0), px_per_unit)
+	var rects: Dictionary = TouchLayout.button_rects(Rect2(0.0, 0.0, 780.0, 360.0), per_mm)
+	var size_mm: float = (rects[TouchLayout.JUMP] as Rect2).size.x / per_mm
+	assert_float(size_mm).is_equal_approx(TouchLayout.BUTTON_MM, 0.01)
+
+
+func test_browser_insets_become_a_safe_area_in_window_pixels() -> void:
+	# Landscape iPhone with the notch on the left: 47 CSS px left and right, 21 at the bottom.
+	var safe: Rect2 = TouchLayout.safe_area_from_insets(Vector2(2532.0, 1170.0), [47, 0, 47, 21], 3.0)
+	assert_float(safe.position.x).is_equal_approx(141.0, 0.001)
+	assert_float(safe.position.y).is_equal_approx(0.0, 0.001)
+	assert_float(safe.size.x).is_equal_approx(2532.0 - 282.0, 0.001)
+	assert_float(safe.size.y).is_equal_approx(1170.0 - 63.0, 0.001)
+
+
+func test_missing_or_odd_browser_insets_fall_back_to_the_whole_window() -> void:
+	var whole := Rect2(0.0, 0.0, 2532.0, 1170.0)
+	assert_bool(TouchLayout.safe_area_from_insets(whole.size, [], 3.0).is_equal_approx(whole)).is_true()
+	assert_bool(TouchLayout.safe_area_from_insets(whole.size, [0, 0, 0, 0], 0.0).is_equal_approx(whole)).is_true()
+	assert_bool(TouchLayout.safe_area_from_insets(whole.size, [2000, 0, 2000, 0], 3.0).is_equal_approx(whole)).is_true()
+
+
+func test_negative_browser_insets_count_as_none() -> void:
+	var safe: Rect2 = TouchLayout.safe_area_from_insets(Vector2(1000.0, 500.0), [-5, -5, 0, 0], 2.0)
+	assert_bool(safe.is_equal_approx(Rect2(0.0, 0.0, 1000.0, 500.0))).is_true()
+
+
 # --- FR-014, FR-015: when the buttons show --------------------------------------------------------------------
 
 func test_buttons_show_on_a_touchscreen() -> void:

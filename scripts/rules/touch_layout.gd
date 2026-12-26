@@ -24,6 +24,9 @@ const MARGIN_MM: float = 4.0
 const MAX_HEIGHT_SHARE: float = 0.3
 ## Used when the device reports no density.
 const FALLBACK_DPI: float = 160.0
+## On phone and tablet browsers one CSS pixel is about 1/160 inch (an iPhone is about 163). The web
+## build otherwise assumes 96 per inch, which on an iPhone would draw 13 mm buttons about 8 mm wide.
+const MOBILE_WEB_CSS_PX_PER_INCH: float = 160.0
 
 
 ## The drawn button squares, keyed by action, inside the safe area (game units).
@@ -59,6 +62,25 @@ static func units_per_mm(dpi: float, px_per_unit: float) -> float:
 	var safe_dpi: float = dpi if dpi > 0.0 else FALLBACK_DPI
 	var safe_scale: float = px_per_unit if px_per_unit > 0.0 else 1.0
 	return (safe_dpi / 25.4) / safe_scale
+
+
+## The screen density of a phone or tablet browser, from its device pixel ratio (screen px per CSS px).
+static func mobile_web_dpi(pixel_ratio: float) -> float:
+	var ratio: float = pixel_ratio if pixel_ratio > 0.0 else 1.0
+	return ratio * MOBILE_WEB_CSS_PX_PER_INCH
+
+
+## The safe area in window px, from a browser's safe-area insets (left, top, right, bottom, in CSS px)
+## and the device pixel ratio. Used on the web, where the engine reports the whole window as safe.
+static func safe_area_from_insets(window_px: Vector2, insets_css: Array, pixel_ratio: float) -> Rect2:
+	var whole := Rect2(Vector2.ZERO, window_px)
+	if insets_css.size() != 4 or pixel_ratio <= 0.0:
+		return whole
+	var edge: Array[float] = []
+	for value in insets_css:
+		edge.append(maxf(0.0, float(value)) * pixel_ratio if (value is float or value is int) else 0.0)
+	var area := Rect2(edge[0], edge[1], window_px.x - edge[0] - edge[2], window_px.y - edge[1] - edge[3])
+	return area if area.size.x > 0.0 and area.size.y > 0.0 else whole
 
 
 ## Converts the device's safe area (screen px) to game units, clipped to the visible area.

@@ -21,6 +21,8 @@ const START_OFFSET_TILES: int = 2
 const ATTEMPTS_META: StringName = &"nullhop_attempts"
 
 const _BACKGROUND_COLOR: Color = Color(0.81, 0.36, 0.61, 1.0)
+## Space between the top-left corner of the safe area and the attempt message, in game units.
+const _HUD_MARGIN: Vector2 = Vector2(8.0, 4.0)
 
 # World art, all original pixel art drawn in code: the scenery comes from tools/make_scenery_art.py
 # and the spikes from tools/make_world_art.py. One art pixel is one world pixel, so it is drawn
@@ -258,7 +260,6 @@ func _build_hud() -> void:
 	Engine.set_meta(ATTEMPTS_META, attempts)
 	var layer := CanvasLayer.new()
 	_message = Label.new()
-	_message.position = Vector2(8.0, 4.0)
 	_message.text = "Attempt %d" % attempts
 	_message.add_theme_font_size_override("font_size", 18)
 	_message.add_theme_color_override("font_color", Color.WHITE)
@@ -266,3 +267,11 @@ func _build_hud() -> void:
 	_message.add_theme_constant_override("outline_size", 5)
 	layer.add_child(_message)
 	add_child(layer)
+	get_viewport().size_changed.connect(_place_hud)
+	_place_hud()
+
+
+## Keeps the message in the top-left corner of the safe area, clear of notches and rounded corners.
+func _place_hud() -> void:
+	var safe: Rect2 = ScreenSafeArea.safe_area_in_units(get_viewport().get_visible_rect().size)
+	_message.position = safe.position + _HUD_MARGIN
