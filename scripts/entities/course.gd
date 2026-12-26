@@ -2,8 +2,7 @@ class_name Course
 extends Node2D
 ## Builds the playable course from CourseLayout and runs attempts.
 ##
-## Floor top is at y = 0 and the course runs along +x from x = 0. Placeholder rectangles stand in
-## for art. Failing (hazard or fall) restarts the scene after a short delay; no checkpoints yet.
+## Floor top is at y = 0 and the course runs along +x from x = 0. Failing (hazard or fall) restarts the scene after a short delay; no checkpoints yet.
 ## Physics layers: 1 = world, 2 = player, 3 = hazards, 4 = end zone.
 
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
@@ -21,26 +20,26 @@ const START_OFFSET_TILES: int = 2
 ## Engine metadata key that keeps the attempt count across scene reloads.
 const ATTEMPTS_META: StringName = &"nullhop_attempts"
 
-const _BACKGROUND_COLOR: Color = Color(0.26, 0.63, 1.0, 1.0)
+const _BACKGROUND_COLOR: Color = Color(0.81, 0.36, 0.61, 1.0)
 
-# World art. Floors are floating islands made of the Sky Ruins tiles by CraftPix
-# (assets/third_party/craftpix/sky_ruins/NOTICE.md); the spikes are original (tools/make_world_art.py).
-const _ART: String = "res://assets/third_party/craftpix/sky_ruins/"
+# World art, all original pixel art drawn in code: the scenery comes from tools/make_scenery_art.py
+# and the spikes from tools/make_world_art.py. One art pixel is one world pixel, so it is drawn
+# unscaled with the project's default nearest filtering, like the player.
+const _ART: String = "res://assets/sprites/scenery/"
 const _ISLAND_MID: Texture2D = preload(_ART + "island_mid.png")
 const _ISLAND_CAP: Texture2D = preload(_ART + "island_cap.png")
-const _BRICK: Texture2D = preload(_ART + "brick.png")
+const _BAR: Texture2D = preload(_ART + "bar.png")
 const _TREE: Texture2D = preload(_ART + "tree.png")
+const _TREE_SMALL: Texture2D = preload(_ART + "tree_small.png")
 const _SIGNPOST: Texture2D = preload(_ART + "signpost.png")
 const _GRASS: Texture2D = preload(_ART + "grass.png")
 const _RUINS: Texture2D = preload(_ART + "ruins.png")
 const _COLUMN: Texture2D = preload(_ART + "column.png")
 const _ROCK: Texture2D = preload(_ART + "rock.png")
 const _SPIKES: Texture2D = preload("res://assets/sprites/world/spikes.png")
-## The overhead bars are stone bricks tinted red so they read as dangerous.
-const _BAR_TINT: Color = Color(1.0, 0.62, 0.6, 1.0)
 ## Island art is drawn at this many px per tile: it is one tile thick (FLOOR_THICKNESS_PX).
 const _ISLAND_TILE_PX: float = 36.0
-## The art's walkable surface sits a little below its top edge; lift it so feet meet the grass.
+## The art's walkable surface is its third row (row 2); lift it so feet meet the moss.
 const _ISLAND_LIFT_PX: float = 2.0
 ## Spikes only hurt where they look sharp: shrink the touchable area (px per side, top).
 const _SPIKE_HITBOX_INSET: Vector2 = Vector2(2.0, 1.5)
@@ -127,11 +126,10 @@ func _add_floor(from_x: int, to_x: int) -> void:
 	collision.shape = shape
 	body.add_child(collision)
 
-	# The art is big, so it is drawn inside a scaled holder: tiled middle, then a cap at each end.
+	# Drawn inside a holder scaled to the tile size (1.0 for the pixel art): tiled middle, then a cap at each end.
 	var scale_factor: float = _ISLAND_TILE_PX / float(_ISLAND_MID.get_height())
 	var holder := Node2D.new()
 	holder.scale = Vector2(scale_factor, scale_factor)
-	holder.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	holder.position = Vector2(-width * 0.5, -FLOOR_THICKNESS_PX * 0.5 - _ISLAND_LIFT_PX)
 	var cap_width: float = float(_ISLAND_CAP.get_width())
 	var mid := TextureRect.new()
@@ -161,13 +159,13 @@ func _add_floor(from_x: int, to_x: int) -> void:
 	add_child(body)
 
 
-## Scenery: trees, signs, ruins and grass tufts. Purely visual, drawn behind the player.
+## Scenery: cube trees, a sign, ruins and crystal tufts. Purely visual, drawn behind the player.
 func _build_decor() -> void:
 	var tile: int = settings.tile_size
 	var x_tile: int = 0
 	for i in _layout.size():
 		if _layout.kind_at(i) == CourseLayout.Kind.FLOOR:
-			# A tuft of grass on roughly every third tile, spread by a fixed pattern.
+			# A crystal tuft on roughly every third tile, spread by a fixed pattern.
 			for t in _layout.tiles_at(i):
 				if ((x_tile + t) * 7) % 3 == 0:
 					_add_decor(_GRASS, float((x_tile + t) * tile) + tile * 0.5, 13.0)
@@ -180,10 +178,11 @@ func _build_decor() -> void:
 	var end_start: int = _layout.total_tiles() - _layout.tiles_at(_layout.size() - 1)
 	_add_decor(_RUINS, float((end_start + 4) * tile), 48.0)
 	_add_decor(_COLUMN, float((end_start + 5) * tile) + 8.0, 40.0)
-	_add_decor(_TREE, float((end_start + 6) * tile) + 8.0, 58.0)
+	_add_decor(_TREE_SMALL, float((end_start + 6) * tile) + 8.0, 58.0)
 
 
 ## A bottom-centred, non-colliding picture standing on the floor line at world x.
+## height matches the art's own height, so pixel art stays unscaled.
 func _add_decor(texture: Texture2D, x: float, height: float) -> void:
 	var sprite := Sprite2D.new()
 	sprite.texture = texture
@@ -191,7 +190,6 @@ func _add_decor(texture: Texture2D, x: float, height: float) -> void:
 	var factor: float = height / float(texture.get_height())
 	sprite.scale = Vector2(factor, factor)
 	sprite.position = Vector2(x - float(texture.get_width()) * factor * 0.5, -height + 1.0)
-	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	sprite.z_index = -1
 	add_child(sprite)
 
@@ -209,7 +207,7 @@ func _build_obstacles() -> void:
 			CourseLayout.Kind.OVERHEAD:
 				var thickness: float = CourseLayout.OVERHEAD_THICKNESS_PX
 				var centre_y: float = -(CourseLayout.OVERHEAD_CLEARANCE_PX + thickness * 0.5)
-				_add_hazard(Vector2(centre_x, centre_y), Vector2(width, thickness), _BRICK, thickness / float(_BRICK.get_height()), _BAR_TINT, Vector2.ZERO, true)
+				_add_hazard(Vector2(centre_x, centre_y), Vector2(width, thickness), _BAR, thickness / float(_BAR.get_height()), Color.WHITE, Vector2.ZERO, true)
 		x += _layout.tiles_at(i)
 
 	# The end zone sits two tiles into the final floor segment.
@@ -264,7 +262,7 @@ func _build_hud() -> void:
 	_message.text = "Attempt %d" % attempts
 	_message.add_theme_font_size_override("font_size", 18)
 	_message.add_theme_color_override("font_color", Color.WHITE)
-	_message.add_theme_color_override("font_outline_color", Color(0.08, 0.16, 0.35, 1.0))
+	_message.add_theme_color_override("font_outline_color", Color(0.27, 0.12, 0.39, 1.0))
 	_message.add_theme_constant_override("outline_size", 5)
 	layer.add_child(_message)
 	add_child(layer)

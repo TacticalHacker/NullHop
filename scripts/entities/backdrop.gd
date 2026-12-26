@@ -2,10 +2,10 @@ class_name Backdrop
 extends CanvasLayer
 ## Sky and a drifting cloud layer behind the course, with parallax so the world feels deep.
 ## Drawn on a canvas layer behind the world; follows the active camera.
-## Art: Sky Ruins by CraftPix, see assets/third_party/craftpix/sky_ruins/NOTICE.md.
+## Art: original pixel art from tools/make_scenery_art.py (a banded sunset sky and blocky clouds).
 
-const SKY: Texture2D = preload("res://assets/third_party/craftpix/sky_ruins/sky.png")
-const CLOUDS: Texture2D = preload("res://assets/third_party/craftpix/sky_ruins/clouds.png")
+const SKY: Texture2D = preload("res://assets/sprites/scenery/sky.png")
+const CLOUDS: Texture2D = preload("res://assets/sprites/scenery/clouds.png")
 
 ## How much of the camera's movement the clouds follow (smaller is further away).
 const _CLOUD_FOLLOW: float = 0.1
@@ -28,17 +28,15 @@ func _ready() -> void:
 	sky.texture = SKY
 	sky.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	sky.stretch_mode = TextureRect.STRETCH_SCALE
-	sky.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	sky.set_anchors_preset(Control.PRESET_FULL_RECT)
 	sky.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(sky)
 
-	# The cloud art is drawn at the viewport's height and repeated sideways. Mirroring every
+	# The cloud art is drawn at the viewport's height (360 px, so unscaled) and repeated sideways. Mirroring every
 	# other copy hides the seam where the picture's left and right edges do not match.
 	_cloud_scale = 360.0 / float(CLOUDS.get_height())
 	_cloud_strip = Node2D.new()
 	_cloud_strip.scale = Vector2(_cloud_scale, _cloud_scale)
-	_cloud_strip.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	var trimmed_width: float = float(CLOUDS.get_width() - _CLOUD_TRIM * 2)
 	for copy in _CLOUD_COPIES:
 		var sprite := Sprite2D.new()

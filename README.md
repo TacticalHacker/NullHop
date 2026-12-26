@@ -63,7 +63,7 @@ them on a computer, where mouse clicks act as touches.
 | Engine | Godot 4.8, standard (non-.NET) build |
 | Language | GDScript, statically typed |
 | Renderer | GL Compatibility, for the widest Android reach |
-| Art | Sky Ruins tileset by CraftPix, plus original pixel art (see [Credits](#credits)) |
+| Art | Original pixel art drawn in code, Glitch Dusk style (see [Credits](#credits)) |
 | Tests | 118 rule tests in [GdUnit4](https://github.com/godot-gdunit-labs/gdUnit4) syntax |
 | CI/CD | GitHub Actions (planned) |
 | Spec workflow | [Spec Kit](https://github.com/github/spec-kit) with Claude Code |
@@ -213,12 +213,12 @@ Specs are written to `specs/`.
 
 ## Credits
 
-- World art: "Sky Ruins 2D Platformer Tileset" by [CraftPix.net](https://craftpix.net/freebies/free-sky-ruins-2d-platformer-tileset/)
-  (floating islands, sky, clouds, portal, trees, bricks). Free for commercial games under CraftPix's
-  [freebie licence](https://craftpix.net/file-licenses/), which forbids redistributing the source files.
-  See `assets/third_party/craftpix/sky_ruins/NOTICE.md` before making this repository public.
-- Original art by Tactical Hacker, drawn in code and regenerable (Python standard library only): the
-  hooded hacker (`tools/make_player_sprite.py`) and the spikes (`tools/make_world_art.py`).
+- All art is original, by Tactical Hacker, drawn in code and regenerable (Python standard library only):
+  - the hooded hacker: `tools/make_player_sprite.py`
+  - the Glitch Dusk scenery (cube islands, sunset sky, blocky clouds, cube trees, sign, ruins,
+    glitch-block bars and the static portal): `tools/make_scenery_art.py`
+  - the spikes: `tools/make_world_art.py`
+  - the app icon: `tools/make_icon.py`
 
 ## Licence
 
